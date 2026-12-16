@@ -3,7 +3,7 @@
 
 enum arsenik_layers {
     _base,
-    _num_lock,
+    _nav_lock,
     _symbols,
     _vim_nav,
     _nav_num,
@@ -41,11 +41,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             LTHUMB_TUCK,  LTHUMB_HOME,  LTHUMB_REACH,        RTHUMB_REACH,  RTHUMB_HOME,  RTHUMB_TUCK
     ),
 
-    // 1. NumLock layer -- sticky NavNum that stays on until deactivated
-    [_num_lock] = SELENIUM_LAYOUT(
-        __,  KC_ESC,    KC_HOME,   KC_UP,     KC_END,    KC_PGUP,         TO(_base),  AS(7),  AS(8),  AS(9),  AS(SLSH),  __,
-        __,  AS(EQL),   KC_LEFT,   KC_DOWN,   KC_RGHT,   KC_PGDN,         AS(MINS),   AS(4),  AS(5),  AS(6),  AS(0),     __,
-        __,  AS_MONEY,  AS(COLN),  AS(ASTR),  AS(PLUS),  AS(PERC),        AS(COMM),   AS(1),  AS(2),  AS(3),  AS(DOT),   __,
+    // 1. NavLock layer -- sticky NavNum that stays on until deactivated
+    [_nav_lock] = SELENIUM_LAYOUT(
+        __,  KC_ESC,    KC_HOME,   KC_UP,     KC_END,    KC_PGUP,         AS(SLSH),  AS(7),  AS(8),  AS(9),  TO(_base),  __,
+        __,  AS(EQL),   KC_LEFT,   KC_DOWN,   KC_RGHT,   KC_PGDN,         AS(MINS),  AS(4),  AS(5),  AS(6),  AS(0),      __,
+        __,  AS_MONEY,  AS(COLN),  AS(ASTR),  AS(PLUS),  AS(PERC),        AS(COMM),  AS(1),  AS(2),  AS(3),  AS(DOT),    __,
 
                               __,  LT(_nav_num, KC_BSPC),  KC_TAB,        __,  LT(_nav_num, KC_SPC),  OSL(_symbols)
     ),
@@ -61,18 +61,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     // 3. VimNav layer -- HJKL arrow cluster + mouse scroll + GUI shortcuts (not accessible by default)
     [_vim_nav] = SELENIUM_LAYOUT(
-        __,  XX,       SC_CTL_W,  VIM_PREV,   VIM_NEXT,  XX,             KC_HOME,  KC_PGDN,  KC_PGUP,  KC_END,   KC_DEL,  __,
-        __,  SC_ALL,   SC_SAVE,   S(KC_TAB),  KC_TAB,    XX,             KC_LEFT,  KC_DOWN,  KC_UP,    KC_RGHT,  XX,      __,
-        __,  SC_UNDO,  SC_CUT,    SC_COPY,    SC_PASTE,  SC_REDO,        MS_WHLL,  MS_WHLD,  MS_WHLU,  MS_WHLR,  XX,      __,
+        __,  XX,       SC_CTL_W,  VIM_PREV,   VIM_NEXT,  XX,             KC_HOME,  KC_PGDN,  KC_PGUP,  KC_END,   TO(_nav_lock),  __,
+        __,  SC_ALL,   SC_SAVE,   S(KC_TAB),  KC_TAB,    XX,             KC_LEFT,  KC_DOWN,  KC_UP,    KC_RGHT,  XX,             __,
+        __,  SC_UNDO,  SC_CUT,    SC_COPY,    SC_PASTE,  SC_REDO,        MS_WHLL,  MS_WHLD,  MS_WHLU,  MS_WHLR,  XX,             __,
 
                     VIM_LTHUMB_TUCK,  LT(_fn_media, KC_DEL),  __,        __,  MO(_fn_media),  NAV_RTHUMB_TUCK
     ),
 
     // 4. NavNum layer -- inverted T navigation + numpad
     [_nav_num] = SELENIUM_LAYOUT(
-        __,  KC_ESC,   KC_HOME,  KC_UP,    KC_END,    KC_PGUP,        TO(_num_lock),  AS(7),  AS(8),  AS(9),  AS(SLSH),  __,
-        __,  SC_ALL,   KC_LEFT,  KC_DOWN,  KC_RGHT,   KC_PGDN,        AS(MINS),       AS(4),  AS(5),  AS(6),  AS(0),     __,
-        __,  SC_UNDO,  SC_CUT,   SC_COPY,  SC_PASTE,  SC_REDO,        AS(COMM),       AS(1),  AS(2),  AS(3),  AS(DOT),   __,
+        __,  KC_ESC,   KC_HOME,  KC_UP,    KC_END,    KC_PGUP,        AS(SLSH),  AS(7),  AS(8),  AS(9),  TO(_nav_lock),  __,
+        __,  SC_ALL,   KC_LEFT,  KC_DOWN,  KC_RGHT,   KC_PGDN,        AS(MINS),  AS(4),  AS(5),  AS(6),  AS(0),          __,
+        __,  SC_UNDO,  SC_CUT,   SC_COPY,  SC_PASTE,  SC_REDO,        AS(COMM),  AS(1),  AS(2),  AS(3),  AS(DOT),        __,
 
           NAV_LTHUMB_TUCK,  LT(_fn_media, KC_DEL),  S(KC_TAB),        __,  LT(_fn_media, KC_SPC),  NAV_RTHUMB_TUCK
     ),
@@ -238,7 +238,7 @@ static void shift_caps_release(void) {
 #ifdef SYM_SHIFT_ALTGR
 // sym_shift_altgr: with Shift active (held or one-shot) and no Ctrl, GUI or
 // LAlt, the base layer's OSL(_symbols) becomes Shift+AltGr instead: one-shot on
-// tap, held while the key is held. The NumLock layer's OSL(_symbols) stays plain.
+// tap, held while the key is held. The NavLock layer's OSL(_symbols) stays plain.
 static bool    sym_altgr_active    = false;
 static uint8_t sym_altgr_held_mods = 0;
 
@@ -281,7 +281,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     // NOTE: Insecable space (Shift+Space for Ergol) is NOT implemented.
     // The base layer space uses LT(_nav_num, KC_SPC), which shares the same
-    // keycode as the NumLock/NavNum space — making it impossible to distinguish
+    // keycode as the NavLock/NavNum space — making it impossible to distinguish
     // which layer the tap originated from. See IMPLEMENTATION.md for details.
 
     if (record->event.pressed) {

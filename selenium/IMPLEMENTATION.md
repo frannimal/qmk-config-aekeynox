@@ -25,7 +25,7 @@ Selenium's ZMK config defines custom behaviors (`&hrm`, `&sc`, `bsl`, `bsk`, `lb
 | ---------------------------------------- | -------------- | ---------------------------- | ------------------- | ------------------------------------------------------------------- |
 | `&hrm` (Selenium custom)                 | tap-preferred  | 300ms (`TAPPING_TERM`)       | 200ms (`QUICK_TAP`) | HRM keys (S/D/F/J/K/L), function layer media HRMs                   |
 | `&sc` (Selenium custom)                  | hold-preferred | 150ms (`SHORT_TAPPING_TERM`) | 200ms (`QUICK_TAP`) | Thumb keys that don't produce text (Enter, Escape, Del, layer taps) |
-| `&lt` (ZMK native, reconfigured)         | tap-preferred  | 300ms (`TAPPING_TERM`)       | 200ms (`QUICK_TAP`) | Space thumb, NavNum/NumLock layer+space                             |
+| `&lt` (ZMK native, reconfigured)         | tap-preferred  | 300ms (`TAPPING_TERM`)       | 200ms (`QUICK_TAP`) | Space thumb, NavNum/NavLock layer+space                             |
 | `&mt` (ZMK native, reconfigured)         | hold-preferred | 150ms (`SHORT_TAPPING_TERM`) | 200ms (`QUICK_TAP`) | LCTL+Backspace thumb (HT_THUMB_TAPS)                                |
 | `bsl` / `bsk` / `lbsk` (Selenium custom) | tap-preferred  | 300ms (`TAPPING_TERM`)       | —                   | EZ_SL, EZ_SK, EZ_LSK wrappers                                       |
 
@@ -221,7 +221,7 @@ The purpose: tap Shift (left tuck), then the symbol key (right tuck), to get Shi
 
 In Selenium QMK, the right tuck stays QMK native `OSL(_symbols)` and custom logic in `process_record_user` intercepts it (`SYM_SHIFT_ALTGR`, set in `internals.h` for both flavors):
 
-- Condition: Shift active (held or one-shot), no Ctrl/GUI/LAlt active (held or one-shot), and the key resolves from the base layer. The NumLock layer's `OSL(_symbols)` keeps the native behavior, matching ZMK's plain `EZ_SL(SYMBOLS_LAYER)` there.
+- Condition: Shift active (held or one-shot), no Ctrl/GUI/LAlt active (held or one-shot), and the key resolves from the base layer. The NavLock layer's `OSL(_symbols)` keeps the native behavior, matching ZMK's plain `EZ_SL(SYMBOLS_LAYER)` there.
 - Tap (`record->tap.count > 0`, resolved by QMK's tapping logic, hold-preferred): adds one-shot LShift+RAlt.
 - Hold: registers RAlt, plus the pending one-shot Shift, until release. A physically held Shift is left to its own key.
 - Release: intercepted too, so QMK's OSL release logic never runs for a morphed press.
@@ -229,11 +229,11 @@ In Selenium QMK, the right tuck stays QMK native `OSL(_symbols)` and custom logi
 
 ## Insecable space
 
-In Selenium ZMK, the right thumb home key on the NumLock and NumNav layers uses ZMK native `&lt LAYER LS(SPACE)` — hold activates a layer, tap sends Shift+Space. On Ergol, Shift+Space produces a non-breaking space (espace insécable).
+In Selenium ZMK, the right thumb home key on the NavLock and NumNav layers uses ZMK native `&lt LAYER LS(SPACE)` — hold activates a layer, tap sends Shift+Space. On Ergol, Shift+Space produces a non-breaking space (espace insécable).
 
 This feature is **not implemented** in Selenium QMK.
 
-QMK native `LT()` only accepts basic keycodes, so `LT(layer, S(KC_SPC))` is not possible. An initial approach intercepted taps in `process_record_user` by checking if the keycode matched `LT(_num_nav, KC_SPC)` or `LT(_function, KC_SPC)`. However, the base layer space key also uses `LT(_num_nav, KC_SPC)` — making it impossible to distinguish a base layer space tap from a NumLock/NumNav layer space tap. This caused every space on the base layer to send Shift+Space (non-breaking space), breaking normal typing.
+QMK native `LT()` only accepts basic keycodes, so `LT(layer, S(KC_SPC))` is not possible. An initial approach intercepted taps in `process_record_user` by checking if the keycode matched `LT(_num_nav, KC_SPC)` or `LT(_function, KC_SPC)`. However, the base layer space key also uses `LT(_num_nav, KC_SPC)` — making it impossible to distinguish a base layer space tap from a NavLock/NumNav layer space tap. This caused every space on the base layer to send Shift+Space (non-breaking space), breaking normal typing.
 
 ## OSL nesting bug and SYM_NUM_LAYER
 
